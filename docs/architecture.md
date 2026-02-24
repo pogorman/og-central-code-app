@@ -46,18 +46,25 @@ Unlike canvas apps or model-driven apps, this is a code-first application that r
 │  │  └────────────────────────────┬───────────────────────────────┘   │  │
 │  │                               │                                   │  │
 │  │  ┌────────────────────────────┴───────────────────────────────┐   │  │
-│  │  │                  Service Layer                             │   │  │
+│  │  │               Service Wrappers (src/services/)             │   │  │
 │  │  │  accountService │ contactService │ actionItemService       │   │  │
 │  │  │  projectService │ ideaService                              │   │  │
 │  │  └────────────────────────────┬───────────────────────────────┘   │  │
 │  │                               │                                   │  │
 │  │  ┌────────────────────────────┴───────────────────────────────┐   │  │
-│  │  │               dataverseClient (OData v4)                   │   │  │
-│  │  │   list() │ get() │ create() │ update() │ remove()          │   │  │
+│  │  │         Generated Services (src/generated/services/)       │   │  │
+│  │  │   AccountsService │ ContactsService │ ActionItemsService   │   │  │
+│  │  │   ProjectsService │ IdeasService                           │   │  │
+│  │  │        Uses: getClient(dataSourcesInfo) from SDK           │   │  │
+│  │  └────────────────────────────┬───────────────────────────────┘   │  │
+│  │                               │                                   │  │
+│  │  ┌────────────────────────────┴───────────────────────────────┐   │  │
+│  │  │          @microsoft/power-apps SDK (getClient)             │   │  │
+│  │  │   Handles auth, OData query building, environment routing  │   │  │
 │  │  └────────────────────────────┬───────────────────────────────┘   │  │
 │  │                               │                                   │  │
 │  └───────────────────────────────┼───────────────────────────────────┘  │
-│                                  │  fetch() via /api/data/v9.2         │
+│                                  │  SDK-managed HTTP to Dataverse       │
 │  ┌───────────────────────────────┴──────────────────────────────────┐  │
 │  │                  Dataverse Web API                                │  │
 │  │                                                                    │  │
@@ -78,10 +85,10 @@ Unlike canvas apps or model-driven apps, this is a code-first application that r
 | **Bundler** | Vite 7 | Dev server + production builds |
 | **UI Library** | Fluent UI React v9 | Power Platform-consistent styling |
 | **Icons** | @fluentui/react-icons | Consistent iconography |
-| **Routing** | react-router-dom v7 (HashRouter) | Client-side navigation that works in both local dev and hosted Power Apps |
+| **Routing** | react-router-dom v7 (HashRouter) | Client-side navigation |
+| **Data SDK** | @microsoft/power-apps | Typed Dataverse access via `getClient()` |
 | **Platform** | Power Apps Code App | Hosting, auth, governance |
-| **Data** | Dataverse Web API (OData v4.0) | CRUD for all entity tables |
-| **CLI** | PAC CLI | Local dev server, deployment |
+| **CLI** | PAC CLI v2.2+ | Local dev server, data sources, deployment |
 
 ---
 
@@ -89,34 +96,51 @@ Unlike canvas apps or model-driven apps, this is a code-first application that r
 
 ```
 og-central-code-app/
+├── .power/
+│   └── schemas/appschemas/
+│       └── dataSourcesInfo.ts       # SDK schema: table→primaryKey mapping
 ├── docs/
-│   ├── architecture.md          # This file
-│   ├── user-guide.md            # End-user documentation
-│   └── faq.md                   # Common questions
-├── dv-solution/                 # Exported Dataverse solution (schema reference)
+│   ├── architecture.md              # This file
+│   ├── user-guide.md                # End-user documentation
+│   └── faq.md                       # Common questions
+├── dv-solution/                     # Exported Dataverse solution (schema reference)
 ├── src/
-│   ├── main.tsx                 # Entry point — calls PowerProvider.initialize()
-│   ├── PowerProvider.tsx        # SDK bootstrap (DO NOT restructure)
-│   ├── App.tsx                  # Root component — FluentProvider + HashRouter
-│   ├── dataverse-client.ts      # Generic OData v4 HTTP client
+│   ├── main.tsx                     # Entry point — calls PowerProvider.initialize()
+│   ├── PowerProvider.tsx            # SDK bootstrap (DO NOT restructure)
+│   ├── App.tsx                      # Root component — FluentProvider + HashRouter
+│   ├── generated/
+│   │   ├── index.ts                 # Re-exports
+│   │   ├── models/
+│   │   │   ├── AccountsModel.ts     # Typed interface (auto-generated)
+│   │   │   ├── ContactsModel.ts     # Typed interface (auto-generated)
+│   │   │   ├── CommonModels.ts      # Shared model types
+│   │   │   ├── ActionItemsModel.ts  # Typed interface (manually created)
+│   │   │   ├── ProjectsModel.ts     # Typed interface (manually created)
+│   │   │   └── IdeasModel.ts        # Typed interface (manually created)
+│   │   └── services/
+│   │       ├── AccountsService.ts   # SDK getClient pattern (auto-generated)
+│   │       ├── ContactsService.ts   # SDK getClient pattern (auto-generated)
+│   │       ├── ActionItemsService.ts # SDK getClient pattern (manually created)
+│   │       ├── ProjectsService.ts   # SDK getClient pattern (manually created)
+│   │       └── IdeasService.ts      # SDK getClient pattern (manually created)
 │   ├── types/
-│   │   ├── entities.ts          # TypeScript interfaces for all 5 tables
-│   │   └── option-sets.ts       # Option set const objects + label maps
+│   │   ├── entities.ts              # Re-exports generated model types
+│   │   └── option-sets.ts           # Option set const objects + label maps
 │   ├── services/
-│   │   ├── account-service.ts   # Account CRUD operations
-│   │   ├── contact-service.ts   # Contact CRUD operations
-│   │   ├── action-item-service.ts
-│   │   ├── project-service.ts
-│   │   └── idea-service.ts
+│   │   ├── account-service.ts       # Thin wrapper — filter, sort, search
+│   │   ├── contact-service.ts       # Thin wrapper — filter, sort, search
+│   │   ├── action-item-service.ts   # Thin wrapper — filter, sort
+│   │   ├── project-service.ts       # Thin wrapper — filter, sort
+│   │   └── idea-service.ts          # Thin wrapper — filter, sort
 │   ├── hooks/
-│   │   ├── use-entity-list.ts   # Generic list fetching hook
-│   │   ├── use-entity-record.ts # Single record fetch hook
-│   │   └── use-entity-mutation.ts # Create/update/delete hook
+│   │   ├── use-entity-list.ts       # Generic list fetching hook
+│   │   ├── use-entity-record.ts     # Single record fetch hook
+│   │   └── use-entity-mutation.ts   # Create/update/delete hook
 │   ├── components/
 │   │   ├── layout/
-│   │   │   ├── app-layout.tsx   # Shell: sidebar + content area
-│   │   │   ├── sidebar-nav.tsx  # Left navigation rail
-│   │   │   └── page-header.tsx  # Title bar with optional action button
+│   │   │   ├── app-layout.tsx       # Shell: sidebar + content area
+│   │   │   ├── sidebar-nav.tsx      # Left navigation rail
+│   │   │   └── page-header.tsx      # Title bar with optional action button
 │   │   ├── shared/
 │   │   │   ├── entity-data-table.tsx  # Config-driven data table
 │   │   │   ├── option-set-dropdown.tsx
@@ -146,7 +170,7 @@ og-central-code-app/
 │       ├── project-detail-page.tsx
 │       ├── idea-list-page.tsx
 │       └── idea-detail-page.tsx
-├── power.config.json            # Code App metadata (DO NOT delete)
+├── power.config.json            # Code App metadata + databaseReferences (DO NOT delete)
 ├── vite.config.ts               # Must keep port 3000 + base "./"
 ├── package.json
 ├── tsconfig.json
@@ -163,6 +187,8 @@ og-central-code-app/
 
 **Why:** Power Apps Code Apps require a specific project structure: `power.config.json` for platform metadata, Vite on port 3000 for local dev, and `pac code run` running alongside Vite to proxy Dataverse API calls during development. The `pac code init` command generates the `power.config.json` that connects this app to the Power Platform environment.
 
+**Lesson learned:** `pac code init` only generates `power.config.json` and IDE config files — it does NOT scaffold a full React/Vite project. The Vite project must be scaffolded separately (e.g., via `npx create-vite` in a temp folder, then files copied in).
+
 **Key files:** `power.config.json`, `package.json`, `vite.config.ts`
 
 ### Step 2: PowerProvider (SDK Bootstrap)
@@ -173,27 +199,33 @@ og-central-code-app/
 
 **Key files:** `src/PowerProvider.tsx`, `src/main.tsx`
 
-### Step 3: Dataverse Client (OData HTTP Layer)
+### Step 3: Data Access Layer (SDK + Generated Services)
 
-**What:** Created a generic `dataverseClient` that wraps `fetch()` calls to the Dataverse Web API at `/api/data/v9.2`.
+**What:** Registered Dataverse tables via `pac code add-data-source`, which generated typed service classes and model interfaces using the `@microsoft/power-apps` SDK's `getClient()` pattern.
 
-**Why:** All 5 entity services share the same OData v4 pattern: `$select`, `$filter`, `$orderby`, `$expand`, and `$count`. Rather than duplicating HTTP boilerplate in every service, this client provides typed `list()`, `get()`, `create()`, `update()`, and `remove()` methods. It sets the required OData headers (version, annotation preferences) and handles error parsing.
+**Why:** The SDK handles authentication, environment routing, and OData query building transparently. The generated services provide typed CRUD methods: `getAll()`, `get()`, `create()`, `update()`, `delete()`.
 
-**Key files:** `src/dataverse-client.ts`
+**Critical lesson learned:** The initial implementation used raw `fetch()` calls to `/api/data/v9.2`, which worked perfectly in local dev (where `pac code run` proxies requests to Dataverse). However, in the hosted Power Apps environment, relative URLs resolve to `apps.powerapps.com` — which has no Dataverse API. This caused "Failed to fetch" errors on every view. The fix was to switch entirely to the `@microsoft/power-apps` SDK's `getClient()` pattern, which handles environment-aware URL routing.
 
-### Step 4: TypeScript Types
+**Another lesson:** `pac code add-data-source -a dataverse -t <table>` worked for system tables (`account`, `contact`) but failed for custom tables (`tdvsp_actionitem`, `tdvsp_project`, `tdvsp_idea`) with "Failed to get entity definition." The workaround was to manually create the generated model and service files following the same SDK pattern, and manually add entries to `dataSourcesInfo.ts` and `power.config.json`.
 
-**What:** Defined TypeScript interfaces for all 5 Dataverse entities, their create/update payloads, and all 4 option sets.
+**Key files:** `.power/schemas/appschemas/dataSourcesInfo.ts`, `src/generated/services/*`, `src/generated/models/*`
 
-**Why:** The Dataverse Web API returns JSON with specific conventions: lookup field values use `_fieldname_value` prefix, formatted values use OData annotations, and lookup bindings use `@odata.bind` syntax. Strongly typing these prevents runtime errors when accessing nested annotation properties or constructing payloads with lookup bindings. The option set constants map numeric values (e.g., `468510000`) to human-readable labels.
+### Step 4: TypeScript Types and Option Sets
+
+**What:** Defined TypeScript types for all entities (re-exporting from generated models) and const objects for all 4 option sets.
+
+**Why:** The generated models provide the canonical field names used by the SDK. The `entities.ts` file re-exports these types for convenient import. The option set constants map numeric values (e.g., `468510000`) to human-readable labels used in dropdown components.
 
 **Key files:** `src/types/entities.ts`, `src/types/option-sets.ts`
 
-### Step 5: Service Layer
+### Step 5: Service Wrappers
 
-**What:** Created one service per table (5 total) — each exposes `list()`, `get()`, `create()`, `update()`, `remove()` and (for Account/Contact) `search()`.
+**What:** Created one thin service wrapper per table (5 total) — each delegates to the generated SDK service with entity-specific defaults.
 
-**Why:** Services encapsulate the entity-specific OData configuration: entity set name, `$select` fields, default sort order, and active record filtering (`statecode eq 0`). This keeps components free from API details. The `search()` methods on Account and Contact services support the lookup field comboboxes — they return `LookupOption[]` for type-ahead search.
+**Why:** The generated services are generic. The wrappers add: default sort order, active record filtering (`statecode eq 0`), and typed return values. Account and Contact wrappers also include `search()` methods that return `LookupOption[]` for the lookup combobox components.
+
+**Important lesson:** The initial service wrappers included `select` parameters listing specific fields. This caused silent query failures because computed fields like `owneridname` and `primarycontactidname` are not valid OData `$select` columns. Removing `select` entirely fixed the issue — the SDK returns all columns by default.
 
 **Key files:** `src/services/account-service.ts`, `contact-service.ts`, `action-item-service.ts`, `project-service.ts`, `idea-service.ts`
 
@@ -214,7 +246,7 @@ og-central-code-app/
 - **OptionSetDropdown** — generic picklist that maps numeric option set values to labels. Reused for Task Type, Task Status, Priority, and Idea Category.
 - **LookupField** — async search combobox for Account/Contact lookups. Debounces input, calls the service `search()` method, and returns a `LookupOption`.
 - **TextField / TextareaField / DateField** — thin wrappers around Fluent Input/Textarea that add Label and consistent spacing. TextareaField adds a character counter (important for Description fields with 2000/5000 char limits).
-- **OwnerField** — read-only display of the Dataverse record owner. Shown in edit mode but not editable (ownership is managed by the platform).
+- **OwnerField** — read-only display of the Dataverse record owner (`record.owneridname`). Shown in edit mode but not editable (ownership is managed by the platform).
 - **ConfirmDialog** — delete confirmation with loading state.
 - **LoadingSpinner / ErrorBanner** — consistent loading/error UX.
 
@@ -239,7 +271,7 @@ og-central-code-app/
 - **Project** — single column: Name, Account lookup, Description (2000 chars)
 - **Idea** — single column: Name, Category, Description, Account + Contact lookups
 
-All forms show Owner (read-only) in edit mode. Save constructs the OData payload with `@odata.bind` syntax for lookups. Delete uses the confirm dialog. Forms use `useEntityMutation` for async state management.
+All forms show Owner (read-only via `owneridname`) in edit mode. Save constructs the update payload. Delete uses the confirm dialog. Forms use `useEntityMutation` for async state management.
 
 **Key files:** `src/components/forms/`
 
@@ -261,12 +293,12 @@ All forms show Owner (read-only) in edit mode. Save constructs the OData payload
 
 ### Read (List View)
 ```
-User navigates to /accounts
+User navigates to #/accounts
   → AccountListPage renders
     → useEntityList(accountService.list)
       → accountService.list()
-        → dataverseClient.list("accounts", { select, orderby })
-          → fetch("/api/data/v9.2/accounts?$select=...&$orderby=name asc")
+        → AccountsService.getAll({ orderBy: ["name asc"] })
+          → SDK getClient().getAll() — handles auth + environment routing
             → Dataverse Web API returns OData JSON
               → EntityDataTable renders rows
 ```
@@ -277,8 +309,8 @@ User clicks Save on form
   → form.handleSubmit()
     → useEntityMutation.execute()
       → accountService.create(payload) or .update(id, payload)
-        → dataverseClient.create/update("accounts", ...)
-          → fetch POST/PATCH to /api/data/v9.2/accounts
+        → AccountsService.create(data) or AccountsService.update(id, data)
+          → SDK getClient().create/update() — handles auth + OData formatting
             → navigate back to list page
 ```
 
@@ -287,10 +319,35 @@ User clicks Save on form
 User clicks Delete → ConfirmDialog opens → User confirms
   → useEntityMutation.execute()
     → accountService.remove(id)
-      → dataverseClient.remove("accounts", id)
-        → fetch DELETE /api/data/v9.2/accounts(guid)
+      → AccountsService.delete(id)
+        → SDK getClient().delete()
           → navigate back to list page
 ```
+
+---
+
+## Migration Notes: Raw fetch() → @microsoft/power-apps SDK
+
+This section documents the critical changes required to get the app working in the hosted Power Apps environment.
+
+### Problem
+The initial implementation used a custom `dataverseClient` that made raw `fetch()` calls to `/api/data/v9.2`. This worked perfectly during local development because `pac code run` proxies these requests to the actual Dataverse environment. However, when deployed via `pac code push`, the app runs on `apps.powerapps.com` — the relative `/api/data/v9.2` URL resolved to a non-existent endpoint, causing "Failed to fetch" errors on every view.
+
+### Solution
+Replaced the entire data access layer with the official `@microsoft/power-apps` SDK:
+
+1. **Installed `@microsoft/power-apps`** (v1.0.4)
+2. **Registered tables** via `pac code add-data-source -a dataverse -t <tableName>` (worked for `account` and `contact`; failed for custom `tdvsp_*` tables)
+3. **Manually created generated files** for the 3 custom tables that `pac code add-data-source` couldn't handle, following the same SDK pattern
+4. **Rewired all 5 service wrappers** to delegate to the generated service classes instead of the raw fetch client
+5. **Deleted `src/dataverse-client.ts`** — no longer needed
+6. **Updated entity types** to re-export from generated models instead of hand-written interfaces
+7. **Removed `$select` constraints** that included computed fields (`owneridname`, `primarycontactidname`) which caused silent query failures
+8. **Updated form components** to use SDK field names (`owneridname` instead of OData annotation format like `_ownerid_value@OData.Community.Display.V1.FormattedValue`)
+
+### PAC CLI Issues
+- PAC CLI v1.49.3 had a broken `@azure/msal-node-extensions` dependency — upgraded to v2.2.1 via `dotnet tool update --global Microsoft.PowerApps.CLI.Tool`
+- `pac code add-data-source` fails for custom tables with "Failed to get entity definition" — manual file creation is the workaround
 
 ---
 
