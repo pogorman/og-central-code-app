@@ -1,0 +1,12 @@
+{
+  "appId": "",
+  "appDisplayName": "OG Central",
+  "description": null,
+  "environmentId": "81492477-8206-ea8f-83de-89df57f5891d",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "logoPath": "Default",
+  "localAppUrl": "http://localhost:3000/",
+  "connectionReferences": {},
+  "databaseReferences": {}
+}
