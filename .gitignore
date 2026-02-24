@@ -22,3 +22,6 @@ dist-ssr
 
 # Power Apps
 .pac/
+
+# Claude Code
+.claude/

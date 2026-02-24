@@ -21,16 +21,7 @@ import {
   TASK_STATUS_LABELS,
   TASK_PRIORITY_LABELS,
 } from "../../types/option-sets";
-import type {
-  ActionItem,
-  ActionItemPayload,
-  LookupOption,
-} from "../../types/entities";
-import type {
-  TaskTypeValue,
-  TaskStatusValue,
-  TaskPriorityValue,
-} from "../../types/option-sets";
+import type { ActionItem, LookupOption } from "../../types/entities";
 
 const useStyles = makeStyles({
   form: {
@@ -68,10 +59,10 @@ export function ActionItemForm({ record, isEdit }: ActionItemFormProps) {
 
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
-  const [taskType, setTaskType] = useState<TaskTypeValue | null>(null);
+  const [taskType, setTaskType] = useState<number | null>(null);
   const [customer, setCustomer] = useState<LookupOption | null>(null);
-  const [taskStatus, setTaskStatus] = useState<TaskStatusValue | null>(null);
-  const [priority, setPriority] = useState<TaskPriorityValue | null>(null);
+  const [taskStatus, setTaskStatus] = useState<number | null>(null);
+  const [priority, setPriority] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [showDelete, setShowDelete] = useState(false);
 
@@ -79,17 +70,14 @@ export function ActionItemForm({ record, isEdit }: ActionItemFormProps) {
     if (record) {
       setName(record.tdvsp_name ?? "");
       setDate(record.tdvsp_date ? record.tdvsp_date.substring(0, 10) : "");
-      setTaskType(record.tdvsp_tasktype);
-      setTaskStatus(record.tdvsp_taskstatus);
-      setPriority(record.tdvsp_priority);
+      setTaskType(record.tdvsp_tasktype ?? null);
+      setTaskStatus(record.tdvsp_taskstatus ?? null);
+      setPriority(record.tdvsp_priority ?? null);
       setDescription(record.tdvsp_description ?? "");
       if (record._tdvsp_customer_value) {
         setCustomer({
           id: record._tdvsp_customer_value,
-          name:
-            record[
-              "_tdvsp_customer_value@OData.Community.Display.V1.FormattedValue"
-            ] ?? "",
+          name: record.tdvsp_customername ?? "",
         });
       }
     }
@@ -98,7 +86,7 @@ export function ActionItemForm({ record, isEdit }: ActionItemFormProps) {
   const goBack = useCallback(() => navigate("/action-items"), [navigate]);
 
   const save = useEntityMutation(async () => {
-    const payload: ActionItemPayload = {
+    const payload: Record<string, unknown> = {
       tdvsp_name: name,
       tdvsp_date: date || null,
       tdvsp_description: description || null,
@@ -136,23 +124,13 @@ export function ActionItemForm({ record, isEdit }: ActionItemFormProps) {
       {del.error && <ErrorBanner message={del.error} />}
 
       <div className={styles.twoColumn}>
-        <TextField
-          label="Name"
-          value={name}
-          onChange={setName}
-          required
-        />
-
-        <DateField
-          label="Date"
-          value={date}
-          onChange={setDate}
-        />
+        <TextField label="Name" value={name} onChange={setName} required />
+        <DateField label="Date" value={date} onChange={setDate} />
 
         <OptionSetDropdown
           label="Task Type"
           value={taskType}
-          onChange={(v) => setTaskType(v as TaskTypeValue | null)}
+          onChange={setTaskType}
           options={TASK_TYPE_LABELS}
         />
 
@@ -166,14 +144,14 @@ export function ActionItemForm({ record, isEdit }: ActionItemFormProps) {
         <OptionSetDropdown
           label="Task Status"
           value={taskStatus}
-          onChange={(v) => setTaskStatus(v as TaskStatusValue | null)}
+          onChange={setTaskStatus}
           options={TASK_STATUS_LABELS}
         />
 
         <OptionSetDropdown
           label="Priority"
           value={priority}
-          onChange={(v) => setPriority(v as TaskPriorityValue | null)}
+          onChange={setPriority}
           options={TASK_PRIORITY_LABELS}
         />
 
@@ -189,13 +167,7 @@ export function ActionItemForm({ record, isEdit }: ActionItemFormProps) {
 
         {isEdit && record && (
           <div className={styles.fullWidth}>
-            <OwnerField
-              ownerName={
-                record[
-                  "_ownerid_value@OData.Community.Display.V1.FormattedValue"
-                ]
-              }
-            />
+            <OwnerField ownerName={record.owneridname} />
           </div>
         )}
       </div>

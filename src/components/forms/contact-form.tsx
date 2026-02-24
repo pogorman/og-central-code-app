@@ -13,7 +13,7 @@ import { ErrorBanner } from "../shared/error-banner";
 import { contactService } from "../../services/contact-service";
 import { accountService } from "../../services/account-service";
 import { useEntityMutation } from "../../hooks/use-entity-mutation";
-import type { Contact, ContactPayload, LookupOption } from "../../types/entities";
+import type { Contact, LookupOption } from "../../types/entities";
 
 const useStyles = makeStyles({
   form: {
@@ -56,13 +56,10 @@ export function ContactForm({ record, isEdit }: ContactFormProps) {
       setJobTitle(record.jobtitle ?? "");
       setEmail(record.emailaddress1 ?? "");
       setMobile(record.mobilephone ?? "");
-      if (record._parentcustomerid_value) {
+      if (record.parentcustomerid) {
         setAccount({
-          id: record._parentcustomerid_value,
-          name:
-            record[
-              "_parentcustomerid_value@OData.Community.Display.V1.FormattedValue"
-            ] ?? "",
+          id: record.parentcustomerid as string,
+          name: record.parentcustomeridname ?? "",
         });
       }
     }
@@ -71,7 +68,7 @@ export function ContactForm({ record, isEdit }: ContactFormProps) {
   const goBack = useCallback(() => navigate("/contacts"), [navigate]);
 
   const save = useEntityMutation(async () => {
-    const payload: ContactPayload = {
+    const payload: Record<string, unknown> = {
       firstname: firstName || null,
       lastname: lastName,
       jobtitle: jobTitle || null,
@@ -107,38 +104,11 @@ export function ContactForm({ record, isEdit }: ContactFormProps) {
       {save.error && <ErrorBanner message={save.error} />}
       {del.error && <ErrorBanner message={del.error} />}
 
-      <TextField
-        label="First Name"
-        value={firstName}
-        onChange={setFirstName}
-      />
-
-      <TextField
-        label="Last Name"
-        value={lastName}
-        onChange={setLastName}
-        required
-      />
-
-      <TextField
-        label="Job Title"
-        value={jobTitle}
-        onChange={setJobTitle}
-      />
-
-      <TextField
-        label="Email"
-        value={email}
-        onChange={setEmail}
-        type="email"
-      />
-
-      <TextField
-        label="Mobile Phone"
-        value={mobile}
-        onChange={setMobile}
-        type="tel"
-      />
+      <TextField label="First Name" value={firstName} onChange={setFirstName} />
+      <TextField label="Last Name" value={lastName} onChange={setLastName} required />
+      <TextField label="Job Title" value={jobTitle} onChange={setJobTitle} />
+      <TextField label="Email" value={email} onChange={setEmail} type="email" />
+      <TextField label="Mobile Phone" value={mobile} onChange={setMobile} type="tel" />
 
       <LookupField
         label="Account"
@@ -148,13 +118,7 @@ export function ContactForm({ record, isEdit }: ContactFormProps) {
       />
 
       {isEdit && record && (
-        <OwnerField
-          ownerName={
-            record[
-              "_ownerid_value@OData.Community.Display.V1.FormattedValue"
-            ]
-          }
-        />
+        <OwnerField ownerName={record.owneridname} />
       )}
 
       <div className={styles.actions}>

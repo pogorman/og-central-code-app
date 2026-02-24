@@ -17,8 +17,7 @@ import { accountService } from "../../services/account-service";
 import { contactService } from "../../services/contact-service";
 import { useEntityMutation } from "../../hooks/use-entity-mutation";
 import { IDEA_CATEGORY_LABELS } from "../../types/option-sets";
-import type { Idea, IdeaPayload, LookupOption } from "../../types/entities";
-import type { IdeaCategoryValue } from "../../types/option-sets";
+import type { Idea, LookupOption } from "../../types/entities";
 
 const useStyles = makeStyles({
   form: {
@@ -47,7 +46,7 @@ export function IdeaForm({ record, isEdit }: IdeaFormProps) {
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
-  const [category, setCategory] = useState<IdeaCategoryValue | null>(null);
+  const [category, setCategory] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [account, setAccount] = useState<LookupOption | null>(null);
   const [contact, setContact] = useState<LookupOption | null>(null);
@@ -56,24 +55,18 @@ export function IdeaForm({ record, isEdit }: IdeaFormProps) {
   useEffect(() => {
     if (record) {
       setName(record.tdvsp_name ?? "");
-      setCategory(record.tdvsp_category);
+      setCategory(record.tdvsp_category ?? null);
       setDescription(record.tdvsp_description ?? "");
       if (record._tdvsp_account_value) {
         setAccount({
           id: record._tdvsp_account_value,
-          name:
-            record[
-              "_tdvsp_account_value@OData.Community.Display.V1.FormattedValue"
-            ] ?? "",
+          name: record.tdvsp_accountname ?? "",
         });
       }
       if (record._tdvsp_contact_value) {
         setContact({
           id: record._tdvsp_contact_value,
-          name:
-            record[
-              "_tdvsp_contact_value@OData.Community.Display.V1.FormattedValue"
-            ] ?? "",
+          name: record.tdvsp_contactname ?? "",
         });
       }
     }
@@ -82,7 +75,7 @@ export function IdeaForm({ record, isEdit }: IdeaFormProps) {
   const goBack = useCallback(() => navigate("/ideas"), [navigate]);
 
   const save = useEntityMutation(async () => {
-    const payload: IdeaPayload = {
+    const payload: Record<string, unknown> = {
       tdvsp_name: name,
       tdvsp_description: description || null,
       tdvsp_category: category,
@@ -121,17 +114,12 @@ export function IdeaForm({ record, isEdit }: IdeaFormProps) {
       {save.error && <ErrorBanner message={save.error} />}
       {del.error && <ErrorBanner message={del.error} />}
 
-      <TextField
-        label="Name"
-        value={name}
-        onChange={setName}
-        required
-      />
+      <TextField label="Name" value={name} onChange={setName} required />
 
       <OptionSetDropdown
         label="Category"
         value={category}
-        onChange={(v) => setCategory(v as IdeaCategoryValue | null)}
+        onChange={setCategory}
         options={IDEA_CATEGORY_LABELS}
       />
 
@@ -158,13 +146,7 @@ export function IdeaForm({ record, isEdit }: IdeaFormProps) {
       />
 
       {isEdit && record && (
-        <OwnerField
-          ownerName={
-            record[
-              "_ownerid_value@OData.Community.Display.V1.FormattedValue"
-            ]
-          }
-        />
+        <OwnerField ownerName={record.owneridname} />
       )}
 
       <div className={styles.actions}>

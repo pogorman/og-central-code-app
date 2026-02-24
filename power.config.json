@@ -1,12 +1,45 @@
 {
-  "appId": "",
+  "appId": "0dd6bac4-18e2-47ca-8e81-a492dfee6d05",
   "appDisplayName": "OG Central",
   "description": null,
-  "environmentId": "81492477-8206-ea8f-83de-89df57f5891d",
+  "environmentId": "0582014c-9a6d-e35b-8705-5168c385f413",
   "buildPath": "./dist",
   "buildEntryPoint": "index.html",
   "logoPath": "Default",
   "localAppUrl": "http://localhost:3000/",
+  "region": null,
   "connectionReferences": {},
-  "databaseReferences": {}
+  "databaseReferences": {
+    "default.cds": {
+      "databaseDetails": null,
+      "dataSources": {
+        "accounts": {
+          "entitySetName": "accounts",
+          "logicalName": "account",
+          "isHidden": false
+        },
+        "contacts": {
+          "entitySetName": "contacts",
+          "logicalName": "contact",
+          "isHidden": false
+        },
+        "tdvsp_actionitems": {
+          "entitySetName": "tdvsp_actionitems",
+          "logicalName": "tdvsp_actionitem",
+          "isHidden": false
+        },
+        "tdvsp_projects": {
+          "entitySetName": "tdvsp_projects",
+          "logicalName": "tdvsp_project",
+          "isHidden": false
+        },
+        "tdvsp_ideas": {
+          "entitySetName": "tdvsp_ideas",
+          "logicalName": "tdvsp_idea",
+          "isHidden": false
+        }
+      },
+      "actions": null
+    }
+  }
 }

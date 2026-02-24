@@ -1,52 +1,32 @@
-import { dataverseClient } from "../dataverse-client";
-import type {
-  Project,
-  ProjectPayload,
-  ODataCollection,
-} from "../types/entities";
-
-const ENTITY_SET = "tdvsp_projects";
-
-const SELECT_FIELDS = [
-  "tdvsp_projectid",
-  "tdvsp_name",
-  "tdvsp_description",
-  "_tdvsp_account_value",
-  "_ownerid_value",
-  "statecode",
-  "createdon",
-  "modifiedon",
-];
+import { ProjectsService } from "../generated/services/ProjectsService";
+import type { Projects } from "../generated/models/ProjectsModel";
 
 export const projectService = {
-  async list(): Promise<ODataCollection<Project>> {
-    return dataverseClient.list<Project>(ENTITY_SET, {
-      select: SELECT_FIELDS,
+  async list() {
+    const result = await ProjectsService.getAll({
       filter: "statecode eq 0",
-      orderby: "createdon desc",
+      orderBy: ["createdon desc"],
     });
+    return { value: result.data ?? [] };
   },
 
-  async get(id: string): Promise<Project> {
-    return dataverseClient.get<Project>(ENTITY_SET, id, SELECT_FIELDS);
+  async get(id: string) {
+    const result = await ProjectsService.get(id);
+    return result.data as Projects;
   },
 
-  async create(data: ProjectPayload): Promise<Project> {
-    return dataverseClient.create<Project>(
-      ENTITY_SET,
-      data as unknown as Record<string, unknown>
+  async create(data: Record<string, unknown>) {
+    const result = await ProjectsService.create(
+      data as Parameters<typeof ProjectsService.create>[0]
     );
+    return result.data as Projects;
   },
 
-  async update(id: string, data: Partial<ProjectPayload>): Promise<void> {
-    return dataverseClient.update(
-      ENTITY_SET,
-      id,
-      data as unknown as Record<string, unknown>
-    );
+  async update(id: string, data: Record<string, unknown>) {
+    await ProjectsService.update(id, data);
   },
 
-  async remove(id: string): Promise<void> {
-    return dataverseClient.remove(ENTITY_SET, id);
+  async remove(id: string) {
+    await ProjectsService.delete(id);
   },
 };

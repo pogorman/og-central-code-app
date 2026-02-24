@@ -1,65 +1,44 @@
-import { dataverseClient } from "../dataverse-client";
-import type {
-  Contact,
-  ContactPayload,
-  ODataCollection,
-  LookupOption,
-} from "../types/entities";
-
-const ENTITY_SET = "contacts";
-
-const SELECT_FIELDS = [
-  "contactid",
-  "fullname",
-  "firstname",
-  "lastname",
-  "jobtitle",
-  "emailaddress1",
-  "mobilephone",
-  "_parentcustomerid_value",
-  "_ownerid_value",
-  "createdon",
-  "modifiedon",
-];
+import { ContactsService } from "../generated/services/ContactsService";
+import type { Contacts } from "../generated/models/ContactsModel";
+import type { LookupOption } from "../types/entities";
 
 export const contactService = {
-  async list(): Promise<ODataCollection<Contact>> {
-    return dataverseClient.list<Contact>(ENTITY_SET, {
-      select: SELECT_FIELDS,
-      orderby: "fullname asc",
+  async list() {
+    const result = await ContactsService.getAll({
+      orderBy: ["fullname asc"],
     });
+    return { value: result.data ?? [] };
   },
 
-  async get(id: string): Promise<Contact> {
-    return dataverseClient.get<Contact>(ENTITY_SET, id, SELECT_FIELDS);
+  async get(id: string) {
+    const result = await ContactsService.get(id);
+    return result.data as Contacts;
   },
 
-  async create(data: ContactPayload): Promise<Contact> {
-    return dataverseClient.create<Contact>(
-      ENTITY_SET,
-      data as unknown as Record<string, unknown>
+  async create(data: Record<string, unknown>) {
+    const result = await ContactsService.create(
+      data as Parameters<typeof ContactsService.create>[0]
     );
+    return result.data as Contacts;
   },
 
-  async update(id: string, data: Partial<ContactPayload>): Promise<void> {
-    return dataverseClient.update(
-      ENTITY_SET,
-      id,
-      data as unknown as Record<string, unknown>
-    );
+  async update(id: string, data: Record<string, unknown>) {
+    await ContactsService.update(id, data);
   },
 
-  async remove(id: string): Promise<void> {
-    return dataverseClient.remove(ENTITY_SET, id);
+  async remove(id: string) {
+    await ContactsService.delete(id);
   },
 
   async search(query: string): Promise<LookupOption[]> {
-    const result = await dataverseClient.list<Contact>(ENTITY_SET, {
-      select: ["contactid", "fullname"],
+    const result = await ContactsService.getAll({
       filter: `contains(fullname,'${query}')`,
       top: 25,
-      orderby: "fullname asc",
+      orderBy: ["fullname asc"],
     });
-    return result.value.map((c) => ({ id: c.contactid, name: c.fullname }));
+    return (result.data ?? []).map((c: Contacts) => ({
+      id: c.contactid,
+      name: c.fullname ?? "",
+    }));
   },
 };

@@ -7,7 +7,7 @@ import { LoadingSpinner } from "../components/shared/loading-spinner";
 import { ErrorBanner } from "../components/shared/error-banner";
 import { useEntityList } from "../hooks/use-entity-list";
 import { contactService } from "../services/contact-service";
-import type { Contact } from "../types/entities";
+import type { Contacts as Contact } from "../generated/models/ContactsModel";
 
 const useStyles = makeStyles({
   content: {
@@ -35,10 +35,7 @@ const columns: ColumnDef<Contact>[] = [
   {
     key: "account",
     label: "Account",
-    render: (item) =>
-      item[
-        "_parentcustomerid_value@OData.Community.Display.V1.FormattedValue"
-      ] ?? "",
+    render: (item) => item.parentcustomeridname ?? "",
   },
 ];
 

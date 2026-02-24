@@ -26,12 +26,12 @@ const columns: ColumnDef<Account>[] = [
     key: "revenue",
     label: "Annual Revenue",
     render: (item) =>
-      item.revenue != null
+      item.revenue
         ? new Intl.NumberFormat("en-US", {
             style: "currency",
             currency: "USD",
             maximumFractionDigits: 0,
-          }).format(item.revenue)
+          }).format(Number(item.revenue))
         : "",
   },
   {

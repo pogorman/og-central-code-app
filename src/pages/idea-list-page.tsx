@@ -8,7 +8,7 @@ import { ErrorBanner } from "../components/shared/error-banner";
 import { useEntityList } from "../hooks/use-entity-list";
 import { ideaService } from "../services/idea-service";
 import { IDEA_CATEGORY_LABELS } from "../types/option-sets";
-import type { Idea } from "../types/entities";
+import type { Ideas as Idea } from "../generated/models/IdeasModel";
 import type { IdeaCategoryValue } from "../types/option-sets";
 
 const useStyles = makeStyles({
@@ -35,18 +35,12 @@ const columns: ColumnDef<Idea>[] = [
   {
     key: "account",
     label: "Account",
-    render: (item) =>
-      item[
-        "_tdvsp_account_value@OData.Community.Display.V1.FormattedValue"
-      ] ?? "",
+    render: (item) => item.tdvsp_accountname ?? "",
   },
   {
     key: "contact",
     label: "Contact",
-    render: (item) =>
-      item[
-        "_tdvsp_contact_value@OData.Community.Display.V1.FormattedValue"
-      ] ?? "",
+    render: (item) => item.tdvsp_contactname ?? "",
   },
 ];
 

@@ -13,7 +13,7 @@ import { ErrorBanner } from "../shared/error-banner";
 import { accountService } from "../../services/account-service";
 import { contactService } from "../../services/contact-service";
 import { useEntityMutation } from "../../hooks/use-entity-mutation";
-import type { Account, AccountPayload, LookupOption } from "../../types/entities";
+import type { Account, LookupOption } from "../../types/entities";
 
 const useStyles = makeStyles({
   form: {
@@ -59,10 +59,7 @@ export function AccountForm({ record, isEdit }: AccountFormProps) {
       if (record._primarycontactid_value) {
         setPrimaryContact({
           id: record._primarycontactid_value,
-          name:
-            record[
-              "_primarycontactid_value@OData.Community.Display.V1.FormattedValue"
-            ] ?? "",
+          name: record.primarycontactidname ?? "",
         });
       }
     }
@@ -71,15 +68,15 @@ export function AccountForm({ record, isEdit }: AccountFormProps) {
   const goBack = useCallback(() => navigate("/accounts"), [navigate]);
 
   const save = useEntityMutation(async () => {
-    const payload: AccountPayload = {
+    const payload: Record<string, unknown> = {
       name,
-      revenue: revenue ? Number(revenue) : null,
-      numberofemployees: employees ? Number(employees) : null,
+      revenue: revenue ? revenue : null,
+      numberofemployees: employees ? employees : null,
     };
     if (primaryContact) {
-      payload["primarycontactid@odata.bind"] = `/contacts(${primaryContact.id})`;
+      payload["PrimaryContactId@odata.bind"] = `/contacts(${primaryContact.id})`;
     } else {
-      payload["primarycontactid@odata.bind"] = null;
+      payload["PrimaryContactId@odata.bind"] = null;
     }
 
     if (isEdit && record) {
@@ -134,13 +131,7 @@ export function AccountForm({ record, isEdit }: AccountFormProps) {
       />
 
       {isEdit && record && (
-        <OwnerField
-          ownerName={
-            record[
-              "_ownerid_value@OData.Community.Display.V1.FormattedValue"
-            ]
-          }
-        />
+        <OwnerField ownerName={record.owneridname} />
       )}
 
       <div className={styles.actions}>

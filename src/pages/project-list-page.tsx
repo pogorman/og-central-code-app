@@ -7,7 +7,7 @@ import { LoadingSpinner } from "../components/shared/loading-spinner";
 import { ErrorBanner } from "../components/shared/error-banner";
 import { useEntityList } from "../hooks/use-entity-list";
 import { projectService } from "../services/project-service";
-import type { Project } from "../types/entities";
+import type { Projects as Project } from "../generated/models/ProjectsModel";
 
 const useStyles = makeStyles({
   content: {
@@ -25,15 +25,12 @@ const columns: ColumnDef<Project>[] = [
   {
     key: "account",
     label: "Account",
-    render: (item) =>
-      item[
-        "_tdvsp_account_value@OData.Community.Display.V1.FormattedValue"
-      ] ?? "",
+    render: (item) => item.tdvsp_accountname ?? "",
   },
   {
     key: "createdon",
     label: "Created On",
-    render: (item) => new Date(item.createdon).toLocaleDateString(),
+    render: (item) => item.createdon ? new Date(item.createdon).toLocaleDateString() : "",
   },
 ];
 

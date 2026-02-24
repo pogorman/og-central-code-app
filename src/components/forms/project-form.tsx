@@ -14,7 +14,7 @@ import { ErrorBanner } from "../shared/error-banner";
 import { projectService } from "../../services/project-service";
 import { accountService } from "../../services/account-service";
 import { useEntityMutation } from "../../hooks/use-entity-mutation";
-import type { Project, ProjectPayload, LookupOption } from "../../types/entities";
+import type { Project, LookupOption } from "../../types/entities";
 
 const useStyles = makeStyles({
   form: {
@@ -54,10 +54,7 @@ export function ProjectForm({ record, isEdit }: ProjectFormProps) {
       if (record._tdvsp_account_value) {
         setAccount({
           id: record._tdvsp_account_value,
-          name:
-            record[
-              "_tdvsp_account_value@OData.Community.Display.V1.FormattedValue"
-            ] ?? "",
+          name: record.tdvsp_accountname ?? "",
         });
       }
     }
@@ -66,7 +63,7 @@ export function ProjectForm({ record, isEdit }: ProjectFormProps) {
   const goBack = useCallback(() => navigate("/projects"), [navigate]);
 
   const save = useEntityMutation(async () => {
-    const payload: ProjectPayload = {
+    const payload: Record<string, unknown> = {
       tdvsp_name: name,
       tdvsp_description: description || null,
     };
@@ -99,12 +96,7 @@ export function ProjectForm({ record, isEdit }: ProjectFormProps) {
       {save.error && <ErrorBanner message={save.error} />}
       {del.error && <ErrorBanner message={del.error} />}
 
-      <TextField
-        label="Name"
-        value={name}
-        onChange={setName}
-        required
-      />
+      <TextField label="Name" value={name} onChange={setName} required />
 
       <LookupField
         label="Account"
@@ -122,13 +114,7 @@ export function ProjectForm({ record, isEdit }: ProjectFormProps) {
       />
 
       {isEdit && record && (
-        <OwnerField
-          ownerName={
-            record[
-              "_ownerid_value@OData.Community.Display.V1.FormattedValue"
-            ]
-          }
-        />
+        <OwnerField ownerName={record.owneridname} />
       )}
 
       <div className={styles.actions}>
