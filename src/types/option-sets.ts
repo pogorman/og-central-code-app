@@ -1,6 +1,7 @@
 export const TASK_TYPE = {
   Personal: 468510000,
   Work: 468510001,
+  Learning: 468510002,
 } as const;
 
 export type TaskTypeValue = (typeof TASK_TYPE)[keyof typeof TASK_TYPE];
@@ -8,6 +9,7 @@ export type TaskTypeValue = (typeof TASK_TYPE)[keyof typeof TASK_TYPE];
 export const TASK_TYPE_LABELS: Record<TaskTypeValue, string> = {
   [TASK_TYPE.Personal]: "Personal",
   [TASK_TYPE.Work]: "Work",
+  [TASK_TYPE.Learning]: "Learning",
 };
 
 export const TASK_STATUS = {
